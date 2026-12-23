@@ -31,7 +31,7 @@ ext_modules = [
 
 setup(
     name="balltree-setaxis",
-    version="0.1.0",
+    version="0.2.0",
     description="Ball tree with global PCA alignment for rotation-equivariant construction (based on balltree by Maksim Zhdanov)",
     long_description=open("README.md").read() if os.path.exists("README.md") else "",
     long_description_content_type="text/markdown",

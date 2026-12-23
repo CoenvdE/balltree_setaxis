@@ -7,7 +7,7 @@ colinear points, symmetric configurations, or splits exactly on a point/line).
 Cython + OpenMP for fast parallel construction.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 try:
     from .balltree import (

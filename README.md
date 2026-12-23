@@ -7,6 +7,7 @@ Fast, parallel ball tree implementation with PyTorch integration, built with Cyt
 ## Features
 
 - **Rotation equivariant**: PCA-align each batch before building the tree so the result is invariant to global rotation (modulo degeneracies).
+- **Exact frame (0.2.0)**: 3D frame from an exact (Jacobi) eigen-decomposition of the covariance: e1, e2 = largest and second eigenvectors (furthest point if an eigenvalue is degenerate), signs from the 3rd/5th moments with scale-free thresholds, e3 = e1 x e2. The rotated (shifted-window) trees are built in float64. Before 0.2.0 the frame came from a power iteration accurate to ~1e-5, exact only for signed-permutation rotations.
 - **High performance**: C++ with OpenMP parallelization.
 - **PyTorch integration**: Works with PyTorch tensors.
 - **Flexible API**: Batch builds, offsets, rotations, and level partitioning.

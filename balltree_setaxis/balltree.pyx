@@ -723,8 +723,10 @@ def build_balltree_with_rotations(data: torch.Tensor, batch_idx: torch.Tensor, s
     if angle <= 0:
         rot_tree_indices = [None] * num_layers
     else:
-        # Get leaves of the original tree (original coordinates)
-        leaves = data[tree_idx]
+        # Get leaves of the original tree (original coordinates), in float64: the rotated trees'
+        # splits must not depend on the input precision (in fp32, the alignment and the 45-degree
+        # rotation round the coordinates differently for a rotated input, flipping near-tied splits)
+        leaves = data.double()[tree_idx]
         current_batch_idx = batch_idx[tree_idx]
         
         # Apply alignment to leaves (transform to canonical frame)
@@ -755,7 +757,7 @@ def build_balltree_with_rotations(data: torch.Tensor, batch_idx: torch.Tensor, s
         for b in range(num_batches):
             start = tree_leaf_offsets[b].item()
             end = tree_leaf_offsets[b+1].item()
-            R = alignment_rotations[b].to(leaves.dtype)  # (dim, dim), match input precision
+            R = alignment_rotations[b].to(device=leaves.device, dtype=torch.float64)  # (dim, dim)
             # aligned_leaves[start:end] = leaves[start:end] @ R.T
             aligned_leaves[start:end] = torch.matmul(leaves[start:end], R.T)
         
@@ -763,7 +765,7 @@ def build_balltree_with_rotations(data: torch.Tensor, batch_idx: torch.Tensor, s
         target_partitions = [max(0, int(math.log2(aligned_leaves.shape[0] / bs))) for bs in ball_sizes]
         
         # Apply Swin-like rotation for shifted windows (on aligned data)
-        rotation_matrix = generate_rotation_matrix(angle, dim, data.device, dtype=data.dtype)
+        rotation_matrix = generate_rotation_matrix(angle, dim, data.device, dtype=torch.float64)
         rotated_leaves = torch.matmul(aligned_leaves, rotation_matrix)
         
         rot_tree_indices = []
