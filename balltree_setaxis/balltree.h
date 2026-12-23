@@ -214,7 +214,7 @@ void symmetric_eigen_3x3(
     DataType v[3][3] = {{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}};
     for (int i = 0; i < 3; ++i)
         for (int j = 0; j < 3; ++j)
-            a[i][j] = 0.5 * (cov[i * 3 + j] + cov[j * 3 + i]);
+            a[i][j] = cov[i * 3 + j];
 
     const int pairs[3][2] = {{0, 1}, {0, 2}, {1, 2}};
     for (int sweep = 0; sweep < 50; ++sweep) {
